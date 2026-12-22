@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusGuard AI</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            color: #17365d;
+        }
+
+        header {
+            background: #17365d;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        h1 {
+            font-size: 38px;
+        }
+
+        p {
+            font-size: 18px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .button {
+            display: inline-block;
+            margin: 15px 8px;
+            padding: 14px 25px;
+            background: #17365d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .button:hover {
+            background: #24558a;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #17365d;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CampusGuard AI</h2>
+    <p style="color:white;">Intelligent Campus Security and Surveillance System</p>
+</header>
+
+<div class="container">
+    <h1>Welcome to CampusGuard AI</h1>
+
+    <p>
+        An AI-powered campus surveillance system that helps
+        identify unusual activities and potential fights from
+        uploaded surveillance videos.
+    </p>
+
+    <p>
+        Our goal is to support a safer campus through intelligent
+        video analysis and timely security alerts.
+    </p>
+
+    <a href="{% url 'staff_login' %}" class="button">
+        Staff Login
+    </a>
+
+    <a href="{% url 'staff_request' %}" class="button">
+        Request Staff Access
+    </a>
+</div>
+
+<footer>
+    CampusGuard AI | Smart Campus Safety
+</footer>
+
+</body>
+</html>

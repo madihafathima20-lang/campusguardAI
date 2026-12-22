@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusGuard AI - Upload Video</title>
+</head>
+<body>
+
+    <h1>CampusGuard AI</h1>
+    <h2>Upload Surveillance Video</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Upload Video</button>
+    </form>
+
+    <br>
+    <a href="{% url 'staff_dashboard' %}">Back to Dashboard</a>
+
+</body>
+</html>

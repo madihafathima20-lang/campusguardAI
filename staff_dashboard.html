@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusGuard AI - Staff Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            margin: 0;
+        }
+
+        header {
+            background: #17365d;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 1200px;
+            margin: 20px auto;
+            box-shadow: 0 4px 12px #ccc;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #17365d;
+            color: white;
+        }
+
+        .fight {
+            color: red;
+            font-weight: bold;
+        }
+
+        .safe {
+            color: green;
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .confirmed {
+            color: red;
+            font-weight: bold;
+        }
+
+        .false-alarm {
+            color: green;
+            font-weight: bold;
+        }
+
+        a {
+            color: #17365d;
+        }
+
+        video {
+            max-width: 200px;
+            border-radius: 6px;
+        }
+
+        .alert {
+            background: #ffe0e0;
+            color: #b30000;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .notification {
+            background: #fff4d6;
+            border-left: 5px solid #e09b00;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 6px;
+        }
+
+        .notification p {
+            margin: 5px 0;
+        }
+
+        .read {
+            color: green;
+            font-weight: bold;
+        }
+
+        .unread {
+            color: #b30000;
+            font-weight: bold;
+        }
+
+        button {
+            background: #17365d;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 3px;
+        }
+
+        button:hover {
+            background: #24558a;
+        }
+
+        .review-form {
+            min-width: 150px;
+        }
+
+        .review-form button {
+            display: block;
+            width: 100%;
+        }
+
+        .action-link {
+            display: inline-block;
+            background: #17365d;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 8px 8px 8px 0;
+        }
+
+        .action-link:hover {
+            background: #24558a;
+            color: white;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>CampusGuard AI</h1>
+    <p>Staff Dashboard</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>Welcome to CampusGuard AI</h2>
+
+        <p>You have successfully logged in.</p>
+        <p>Your account is authorised to access the staff dashboard.</p>
+
+        <!-- Dashboard Actions -->
+
+        <p>
+            <a class="action-link" href="{% url 'upload_video' %}">
+                Upload Surveillance Video
+            </a>
+
+            <a class="action-link" href="{% url 'download_incident_report' %}">
+                📥 Download Incident Report (CSV)
+            </a>
+        </p>
+
+        <hr>
+
+        <!-- Security Notifications -->
+
+        <h2>🔔 Security Notifications</h2>
+
+        {% if notifications %}
+
+            {% for notification in notifications %}
+
+                <div class="notification">
+
+                    <p>
+                        <strong>{{ notification.message }}</strong>
+                    </p>
+
+                    <p>
+                        Camera: {{ notification.incident.camera_name }}
+                    </p>
+
+                    <p>
+                        Location:
+                        {{ notification.incident.building }},
+                        Floor {{ notification.incident.floor }}
+                    </p>
+
+                    <p>
+                        Date: {{ notification.created_at }}
+                    </p>
+
+                    {% if notification.is_read %}
+
+                        <span class="read">✓ Read</span>
+
+                    {% else %}
+
+                        <span class="unread">Unread</span>
+
+                        <form method="POST"
+                              action="{% url 'mark_notification_read' notification.id %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit">
+                                Mark as Read
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No notifications available.</p>
+
+        {% endif %}
+
+        <hr>
+
+        <!-- Security Alerts -->
+
+        <h2>⚠️ Security Alerts</h2>
+
+        {% for incident in incidents %}
+
+            {% if incident.result == "FIGHT DETECTED" %}
+
+                <div class="alert">
+
+                    <h3>SECURITY ALERT!</h3>
+
+                    <p>
+                        Fight detected in {{ incident.camera_name }}.
+                    </p>
+
+                    <p>
+                        Location: {{ incident.building }},
+                        {{ incident.floor }}
+                    </p>
+
+                    <p>Please review this incident immediately.</p>
+
+                </div>
+
+            {% endif %}
+
+        {% endfor %}
+
+        <hr>
+
+        <!-- Video Analysis Results -->
+
+        <h2>Video Analysis Results</h2>
+
+        {% if incidents %}
+
+        <table>
+
+            <tr>
+                <th>Camera</th>
+                <th>Building</th>
+                <th>Floor</th>
+                <th>Uploaded At</th>
+                <th>AI Result</th>
+                <th>Human Verification</th>
+                <th>Review Video</th>
+            </tr>
+
+            {% for incident in incidents %}
+
+            <tr>
+
+                <td>{{ incident.camera_name }}</td>
+
+                <td>{{ incident.building }}</td>
+
+                <td>{{ incident.floor }}</td>
+
+                <td>{{ incident.uploaded_at }}</td>
+
+                <td>
+
+                    {% if incident.result == "FIGHT DETECTED" %}
+
+                        <span class="fight">
+                            {{ incident.result }}
+                        </span>
+
+                    {% elif incident.result == "NON-FIGHT DETECTED" %}
+
+                        <span class="safe">
+                            {{ incident.result }}
+                        </span>
+
+                    {% else %}
+
+                        {{ incident.result }}
+
+                    {% endif %}
+
+                </td>
+
+                <!-- Human Verification and Staff Review -->
+
+                <td>
+
+                    {% if incident.review_status == "Confirmed Fight" %}
+
+                        <span class="confirmed">
+                            Confirmed Fight
+                        </span>
+
+                    {% elif incident.review_status == "False Alarm" %}
+
+                        <span class="false-alarm">
+                            False Alarm
+                        </span>
+
+                    {% else %}
+
+                        <span class="pending">
+                            Pending Review
+                        </span>
+
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{% url 'review_incident' incident.id %}"
+                          class="review-form">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                name="review_status"
+                                value="Confirmed Fight">
+                            Confirm Fight
+                        </button>
+
+                        <button type="submit"
+                                name="review_status"
+                                value="False Alarm">
+                            False Alarm
+                        </button>
+
+                    </form>
+
+                </td>
+
+                <!-- Video Playback -->
+
+                <td>
+
+                    <video width="200" controls>
+
+                        <source src="{{ incident.video.url }}">
+
+                        Your browser does not support video playback.
+
+                    </video>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+        {% else %}
+
+            <p>No videos have been analysed yet.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
